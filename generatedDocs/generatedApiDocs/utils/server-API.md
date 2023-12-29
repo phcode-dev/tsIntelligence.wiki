@@ -517,9 +517,9 @@ Each child node follows the same structure.Example usage:    getNavTreeFull('pat
 ## documentHighlights
 
 Sends a 'documentHighlights' request to the TypeScript Server. This command is used to
-obtain highlights of all occurrences of a symbol within a specified set of files. It is
-particularly useful for identifying and navigating to instances of a variable, function name,
-or other identifiers across multiple files.
+obtain highlights of all occurrences of a symbol within a specified set of files, optionally
+within the context of a specific project. It is useful for identifying and navigating to
+instances of a variable, function name, or other identifiers across multiple files.
 
 ### Parameters
 
@@ -527,14 +527,16 @@ or other identifiers across multiple files.
 *   `line` **[number][5]** The line number where the symbol is located.
 *   `offset` **[number][5]** The character offset (position) in the line where the symbol is located.
 *   `filesToSearch` **[Array][6]<[string][2]>** The list of file paths to search for document highlights.
-    The search for symbol occurrences is conducted within these files.
+*   `projectFileName` **[string][2]?** Optional. The name of the project file (absolute pathname required)
+    that contains the TypeScript file. Providing this helps to
+    accurately resolve symbols in the context of the given project. (optional, default `""`)
 
 Returns **[Promise][3]<[Array][6]<[Object][1]>>** A promise that resolves with an array of document highlight objects.
 Each object represents a file with highlight instances and includes:*   `file`: The file in which the highlight occurs.
 *   `highlightSpans`: An array of objects representing the highlight locations. Each object includes:
     *   `start`: The starting position of the highlight (line and character).
     *   `end`: The ending position of the highlight (line and character).
-    *   `kind`: The kind of highlight (e.g., 'writtenReference', 'reference', 'definition').Example usage:    documentHighlights('path/to/file.ts', 10, 5, ['path/to/file1.ts', 'path/to/file2.ts'])
+    *   `kind`: The kind of highlight (e.g., 'writtenReference', 'reference', 'definition').Example usage:    documentHighlights('path/to/file.ts', 10, 5, ['path/to/file1.ts', 'path/to/file2.ts'], 'path/to/project.tsconfig.json')
       .then(highlights => {
         console.log('Document highlights:', highlights);
       });This function is essential for features like symbol search in development environments,
