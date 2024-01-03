@@ -968,6 +968,155 @@ Returns **[Promise][3]\<void>** A promise that resolves when the server acknowle
       });This function is essential for setting up appropriate behaviors for files in inferred projects,
 especially in complex workspaces with multiple disjoint projects.
 
+## getCodeFixes
+
+Sends a 'getCodeFixes' request to the TypeScript Server. This command fetches available code fixes
+for a specified range in a file, targeting specific error codes. It's commonly used for automated correction
+of code issues such as syntax errors or style violations.
+
+### Parameters
+
+*   `fileName` **[string][2]** The name of the file to get code fixes for.
+*   `startLine` **[number][5]** The starting line number of the range (1-based).
+*   `startOffset` **[number][5]** The starting character offset on the start line (1-based).
+*   `endLine` **[number][5]** The ending line number of the range (1-based).
+*   `endOffset` **[number][5]** The ending character offset on the end line (1-based).
+*   `errorCodes` **[Array][6]<[number][5]>** Array of error codes to get fixes for.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with an array of code fix objects. Each object may include
+file changes and optional commands for applying these changes.Example usage:    getCodeFixes('path/to/file.ts', 1, 1, 2, 1, [1003, 1005])
+      .then(fixes => {
+        console.log('Available code fixes:', fixes);
+      });This function is invaluable in development environments for quickly addressing and correcting code issues.
+
+## getCombinedCodeFix
+
+Sends a request to the TypeScript Server to retrieve a set of code actions that can be applied as a single fix.
+These actions address multiple related issues within a specified scope in a file. It's useful for applying a
+comprehensive fix that spans multiple errors or issues.
+
+### Parameters
+
+*   `fixId` **[Object][1]** An object representing the identifier of the combined code fix. The structure of this
+    object depends on the types of fixes needed.
+*   `scope` **[Object][1]** The scope object defining the range or extent of the code for which fixes are sought.
+    Typically includes the file name and other contextual information.
+
+### Examples
+
+```javascript
+// Example usage of getCombinedCodeFix
+getCombinedCodeFix('path/to/file.ts', { type: 'fixId' }, { type: 'file', args: { file: 'path/to/file.ts' } })
+  .then(fix => {
+    console.log('Combined code fix:', fix);
+  })
+  .catch(error => {
+    console.error('Error getting combined code fix:', error);
+  });
+```
+
+*   Throws **[Error][7]** Thrown if the request to the TypeScript server fails.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with the combined code fix actions. The resolved object
+typically includes changes to be made to files and optional commands.
+
+## getSupportedCodeFixes
+
+Sends a 'getSupportedCodeFixes' request to the TypeScript Server. This command retrieves a list of error
+codes that have associated code fixes available. It's useful to identify which errors in the code can be
+automatically fixed by the server.
+
+### Parameters
+
+*   `file` **[string][2]** fully path of a file in the project to query for code fixes
+
+### Examples
+
+```javascript
+getSupportedCodeFixes("file.ts")
+  .then(supportedCodes => {
+    console.log('Supported error codes for code fixes:', supportedCodes);
+  })
+  .catch(error => {
+    console.error('Error getting supported code fixes:', error);
+  });
+```
+
+Returns **[Promise][3]<[Array][6]<[string][2]>>** A promise that resolves with an array of error code strings supported by the server for code fixes.
+
+## getApplicableRefactors
+
+Sends a 'getApplicableRefactors' request to the TypeScript Server. This command retrieves a list of potential refactoring actions
+applicable at a specific position or selection area in a TypeScript file. Each refactoring action is grouped under a parent refactoring.
+
+### Parameters
+
+*   `filePath` **[string][2]** The path to the TypeScript file.
+*   `line` **[number][5]** The 1-based line number in the file.
+*   `offset` **[number][5]** The 1-based character offset in the line.
+*   `triggerReason` **[string][2]?** The reason for triggering the refactor, either 'implicit' or 'invoked'.
+*   `kind` **[string][2]?** The kind of refactoring to apply.
+*   `includeInteractiveActions` **[boolean][4]?** Include refactor actions that require additional arguments.
+
+### Examples
+
+```javascript
+getApplicableRefactors('path/to/file.ts', 10, 15, 'invoked', null, true)
+  .then(refactors => {
+    console.log('Applicable refactors:', refactors);
+  })
+  .catch(error => {
+    console.error('Error getting applicable refactors:', error);
+  });
+```
+
+Returns **[Promise][3]<[Array][6]<[Object][1]>>** A promise that resolves with an array of applicable refactorings. Each object in the array represents a refactoring action and contains properties like `name`, `description`, `inlineable`, and `actions`.
+
+## getEditsForRefactor
+
+Sends a 'getEditsForRefactor' request to the TypeScript Server to retrieve the specific code edits
+required to apply a chosen refactoring action to a given code range or location in a TypeScript file.
+The function handles both FileLocationRequestArgs (for a single location) and FileRangeRequestArgs
+(for a range of code).
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file where the refactoring will be applied.
+*   `refactor` **[string][2]** The programmatic name of the refactoring. This should match one of the refactoring
+    names received from the TypeScript server in response to a 'getApplicableRefactors' request.
+    Examples of refactor names could include 'Extract Method', 'Extract Function',
+    'Move to a new file', etc.
+*   `action` **[string][2]** The specific refactoring action to apply. This corresponds to one of the action names
+    provided by the TypeScript server within a particular refactoring category. Each refactoring
+    can have multiple actions, and this parameter should specify which one to apply.
+    For example, under the 'Extract Method' refactoring, there could be actions like
+    'Extract to inner function in function 'x'' or 'Extract to method in class 'Y''.
+*   `startLine` **[number][5]** The 1-based line number in the file where the refactoring range starts.
+*   `startOffset` **[number][5]** The 1-based character offset on the start line for the refactoring range.
+*   `endLine` **[number][5]?** The 1-based line number where the refactoring range ends. This parameter is
+    optional for FileLocationRequestArgs.
+*   `endOffset` **[number][5]?** The 1-based character offset on the end line for the refactoring range.
+    This parameter is optional for FileLocationRequestArgs.
+*   `interactiveRefactorArguments` **[Object][1]?** Optional. Arguments for interactive refactor actions,
+    providing additional information needed for these actions.
+
+### Examples
+
+```javascript
+// Example of extracting a method from a range of code in a file
+getEditsForRefactor('/path/to/file.ts', 'Extract Method', 'Extract to method in class "MyClass"', 5, 1, 7, 1)
+  .then(edits => {
+    console.log('Refactoring Edits:', edits);
+  })
+  .catch(error => {
+    console.error('Error getting refactoring edits:', error);
+  });
+```
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with the edits necessary to implement the refactoring.
+The structure of the returned object depends on the TypeScript server's response
+format for refactoring edits.
+
 ## killTSServer
 
 *   **See**: exitServer - Sends an 'exit' command to the TypeScript Server for a graceful shutdown.
@@ -986,3 +1135,5 @@ Warning: Use this function with caution. Prefer using the exitServer function fo
 [5]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Number
 
 [6]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Array
+
+[7]: https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Error
