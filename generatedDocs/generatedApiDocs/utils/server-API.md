@@ -1117,6 +1117,94 @@ Returns **[Promise][3]<[Object][1]>** A promise that resolves with the edits nec
 The structure of the returned object depends on the TypeScript server's response
 format for refactoring edits.
 
+## getMoveToRefactoringFileSuggestions
+
+Sends a 'GetMoveToRefactoringFileSuggestions' request to the TypeScript Server. This command retrieves a list of
+existing file paths as suggestions for moving a specific piece of code as part of a refactoring process.
+The function handles both single-location requests (FileLocationRequestArgs) and range-based requests (FileRangeRequestArgs).
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file.
+*   `startLine` **[number][5]** The starting line number of the range or location (1-based).
+*   `startOffset` **[number][5]** The starting character offset on the start line (1-based).
+*   `endLine` **[number][5]?** The ending line number of the range (1-based). Optional for single location.
+*   `endOffset` **[number][5]?** The ending character offset on the end line (1-based). Optional for single location.
+*   `kind` **[string][2]?** Optional. The kind of refactoring to apply.
+
+### Examples
+
+```javascript
+// Example usage for a range in a file
+getMoveToRefactoringFileSuggestions('/path/to/file.ts', 5, 1, 7, 1)
+  .then(suggestions => {
+    console.log('Refactoring File Suggestions:', suggestions);
+  })
+  .catch(error => {
+    console.error('Error getting file suggestions for refactoring:', error);
+  });
+```
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with a list of file paths suggested for the refactoring.
+
+## organizeImports
+
+Sends an 'organizeImports' request to the TypeScript Server. This command organizes the imports in a TypeScript file by:
+
+1.  Removing unused imports.
+2.  Coalescing imports from the same module.
+3.  Sorting imports.
+    The scope of the request is limited to a single file. The function allows specifying the mode of import organization.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file.
+*   `mode` **[string][2]?** The mode of import organization, which can be 'All', 'SortAndCombine', or 'RemoveUnused'. Default is 'All'. (optional, default `'All'`)
+*   `projectFileName` **[string][2]?** Optional. The name of the project that contains the file (e.g., path to 'tsconfig.json').
+
+### Examples
+
+```javascript
+// Organizing imports in a file with all modes
+organizeImports('/path/to/file.ts', 'All', '/path/to/project/tsconfig.json')
+  .then(edits => {
+    console.log('Organize Imports Edits:', edits);
+  })
+  .catch(error => {
+    console.error('Error organizing imports:', error);
+  });
+```
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with an array of file code edits suggested by the TypeScript server. Each edit includes the file name and an array of text changes.
+
+## getEditsForFileRename
+
+Sends a 'getEditsForFileRename' request to the TypeScript Server. This function is used to retrieve
+the necessary code edits required when a file is renamed. It updates import paths and references in
+other files within the project to reflect the new file name.
+
+### Parameters
+
+*   `oldFilePath` **[string][2]** The original path of the file before renaming.
+*   `newFilePath` **[string][2]** The new path of the file after renaming.
+
+### Examples
+
+```javascript
+getEditsForFileRename('/path/to/oldFile.ts', '/path/to/newFile.ts')
+  .then(edits => {
+    console.log('File Rename Edits:', edits);
+  })
+  .catch(error => {
+    console.error('Error getting edits for file rename:', error);
+  });
+```
+
+Returns **[Promise][3]** A promise that resolves with an array of file code edits. Each element in the array
+is an object containing the file name and an array of text changes. Each text change
+is an object with 'start', 'end', and 'newText' properties indicating how the text
+should be modified.
+
 ## killTSServer
 
 *   **See**: exitServer - Sends an 'exit' command to the TypeScript Server for a graceful shutdown.
