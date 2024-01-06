@@ -1476,6 +1476,110 @@ Returns **[Promise][3]<[Object][1]>** A promise that resolves to an object conta
 \- `whitespaceAfter`: Optional boolean indicating if whitespace should follow the hint.
 \- `displayParts`: Optional array of objects representing additional parts of the hint, each with `text` and optionally `span`.
 
+## sendWatchChangeRequest
+
+Sends a watch change request to the TypeScript Server.
+This function is used to notify the server about file changes.
+
+### Parameters
+
+*   `id` **[number][5]** The identifier for the watch request.
+*   `path` **[string][2]** The path to the file that has changed.
+*   `eventType` **(`"create"` | `"delete"` | `"update"`)** The type of change event.
+
+## jsxClosingTag
+
+Sends a request to the TypeScript Server (TSServer) to automatically insert a JSX closing tag in a JSX/TSX file.
+This function is particularly useful in development environments or editors that support JSX/TSX syntax, as it
+automates the process of closing tag insertion.
+
+The function returns a promise. When resolved successfully, the promise provides an object with details about the
+inserted closing tag. This object contains the `newText` (the closing tag text) and `caretOffset` (the position where
+the caret should be placed after insertion). If the request fails, the promise is rejected with the error details.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the JSX/TSX file where the closing tag will be inserted.
+*   `line` **[number][5]** The 1-based line number in the file where the closing tag should be inserted. Typically, this
+    is the line with the corresponding opening JSX tag.
+*   `offset` **[number][5]** The 1-based character offset on the specified line for the closing tag insertion.
+
+### Examples
+
+```javascript
+// Example usage of jsxClosingTag:
+jsxClosingTag('/path/to/component.tsx', 10, 5)
+  .then(response => console.log('JSX Closing Tag Inserted:', response))
+  .catch(error => console.error('Error inserting JSX Closing Tag:', error));
+```
+
+Returns **[Promise][3]<{newText: [string][2], caretOffset: [number][5]}>** A promise that resolves with an object containing:
+\- `newText`: String. The text of the inserted JSX closing tag.
+\- `caretOffset`: Number. The position in the newText where the caret should be placed after insertion.
+If the operation fails, the promise is rejected with an error.
+
+## getLinkedEditingRange
+
+Sends a request to the TypeScript Server to obtain linked editing ranges for a specific location in a JSX/TSX file.
+Linked editing ranges are useful for scenarios like editing paired tags, where changing one tag automatically updates the corresponding tag.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file.
+*   `line` **[number][5]** The 1-based line number in the file.
+*   `offset` **[number][5]** The 1-based character offset in the line.
+*   `projectFileName` **[string][2]?** Optional. The name of the project file (e.g., tsconfig.json) that contains the TypeScript file.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with linked editing range information from the TypeScript server.
+The response includes:*   `ranges`: Array of range objects (each range has `start` and `end` locations).
+*   `wordPattern`: Optional regular expression pattern describing the allowable contents of the range.
+
+## braceCommand
+
+Sends a "brace" command to the TypeScript Server to find the matching braces in the file at a specified location.
+The function expects the absolute path of the file, along with the line number and character offset of the location.
+It returns the locations of matching braces found in the file.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the file.
+*   `line` **[number][5]** The 1-based line number in the file.
+*   `offset` **[number][5]** The 1-based character offset in the line.
+*   `projectFileName` **[string][2]?** Optional. The name of the project file (e.g., tsconfig.json) that contains the TypeScript file.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with an array of TextSpan objects, each representing a span of text where a matching brace is found.
+
+## braceCompletion
+
+Sends a "braceCompletion" command to the TypeScript Server to determine if automatic brace completion is appropriate at a specified location.
+This function is particularly useful for editor features like auto-inserting the corresponding closing brace when an opening brace is typed.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file where the opening brace was typed.
+*   `line` **[number][5]** The 1-based line number in the file where the opening brace was typed.
+*   `offset` **[number][5]** The 1-based character offset in the line just after the opening brace.
+*   `openingBrace` **[string][2]** The kind of opening brace (e.g., '{', '(', '\[') for which completion is being requested.
+*   `projectFileName` **[string][2]?** Optional. The name of the project file (e.g., tsconfig.json) associated with the TypeScript file.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with the server's response. The structure of the response depends on the implementation in TSServer.
+Typically, it might include a boolean indicating whether the closing brace should be automatically inserted.
+
+## getSpanOfEnclosingComment
+
+Sends a request to the TypeScript Server to determine if the caret is inside a comment, and if so, retrieves the span of the enclosing comment.
+The function checks for comments at a specific location in a TypeScript file and returns the comment span if found.
+
+### Parameters
+
+*   `filePath` **[string][2]** The absolute path to the TypeScript file.
+*   `line` **[number][5]** The 1-based line number in the file where the caret is located.
+*   `offset` **[number][5]** The 1-based character offset (column number) in the line where the caret is located.
+*   `onlyMultiLine` **[boolean][4]** If true, the function requires that the enclosing span be a multi-line comment. Otherwise, the request returns undefined.
+*   `projectFileName` **[string][2]?** Optional. The name of the project file (e.g., tsconfig.json) that contains the TypeScript file.
+
+Returns **[Promise][3]<[Object][1]>** A promise that resolves with an object containing the span of the enclosing comment. The object has properties 'start' and 'end', each an object with 'line' and 'offset'. If no enclosing comment is found, or if the comment is not multi-line when 'onlyMultiLine' is true, the result is undefined.
+
 ## killTSServer
 
 *   **See**: exitServer - Sends an 'exit' command to the TypeScript Server for a graceful shutdown.
